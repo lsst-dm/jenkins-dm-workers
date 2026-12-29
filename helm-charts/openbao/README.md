@@ -10,7 +10,7 @@ In our infrastructure, Openbao serves credentials used by Jenkins.
 
 ## Login
 
-Administrative credentials and recovery keys are stored securely in the prompt-proto project in Google Secrets Manager.
+Administrative credentials and recovery keys are stored securely in the jenkins-prod-build project in Google Secrets Manager.
 
 * **Secret Name:** `vault-creds`
 * **Contents:**

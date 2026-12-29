@@ -1019,7 +1019,7 @@ server:
       # GKMS keys must already exist, and the cluster must have a service account
       # that is authorized to access GCP KMS.
       seal "gcpckms" {
-        project     = "prompt-proto"
+        project     = "jenkins-prod-build"
         region      = "global"
         key_ring    = "openbao-keyring"
         crypto_key  = "openbao-unseal-key"
@@ -1124,7 +1124,7 @@ server:
       # GKMS keys must already exist, and the cluster must have a service account
       # that is authorized to access GCP KMS.
       seal "gcpckms" {
-        project     = "prompt-proto"
+        project     = "jenkins-prod-build"
         region      = "global"
         key_ring    = "openbao-keyring"
         crypto_key  = "openbao-unseal-key"
@@ -1166,7 +1166,7 @@ server:
     # YAML or a YAML-formatted multi-line templated string map of the
     # annotations to apply to the serviceAccount.
     annotations:
-      iam.gke.io/gcp-service-account: "openbao-gsa@prompt-proto.iam.gserviceaccount.com"
+      iam.gke.io/gcp-service-account: "openbao-gsa@jenkins-prod-build.iam.gserviceaccount.com"
     # Extra labels to attach to the serviceAccount
     # This should be a YAML map of the labels to apply to the serviceAccount
     extraLabels: {}
