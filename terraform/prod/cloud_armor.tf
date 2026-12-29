@@ -17,9 +17,8 @@ resource "google_compute_security_policy" "jenkins_block_webhooks" {
     action      = "deny(404)"
     priority    = 1000
     description = "Deny /github-webhook/ and /bitbucket-scmsource-hook/"
-    # Start in preview (log only). Check the load balancer logs for
-    # jsonPayload.previewSecurityPolicy, then set to false to enforce.
-    preview = true
+    # Enforced. true would only log matches, not block them.
+    preview = false
     match {
       expr {
         # Decode and lowercase so encoded or mixed-case variants also match.

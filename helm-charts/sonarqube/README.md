@@ -1,6 +1,6 @@
 # SonarQube
 
-Deploys SonarQube Community Edition to the `sonarqube` namespace on the `prompt-proto` GKE cluster,
+Deploys SonarQube Community Edition to the `sonarqube` namespace on the `jenkins-prod-build` GKE cluster,
 accessible at `https://ci-sonarqube.lsst.cloud`. Uses two Helm charts:
 
 - [`sonarqube/sonarqube`](https://github.com/SonarSource/helm-chart-sonarqube) 2026.x community chart

@@ -250,7 +250,7 @@ resource "google_compute_global_forwarding_rule" "doxygen_dev_forwarding_rule" {
   port_range            = "443"
   ip_protocol           = "TCP"
   network_tier          = "PREMIUM"
-  ip_address            = "34.49.32.3"
+  ip_address            = google_compute_global_address.doxygen_dev.address
 }
 
 resource "google_compute_managed_ssl_certificate" "doxygen_dev_cert" {
@@ -283,7 +283,7 @@ resource "google_compute_global_forwarding_rule" "doxygen_forwarding_rule" {
   port_range            = "443"
   ip_protocol           = "TCP"
   network_tier          = "PREMIUM"
-  ip_address            = "34.96.81.29"
+  ip_address            = google_compute_global_address.doxygen.address
 }
 
 resource "google_compute_managed_ssl_certificate" "doxygen_cert" {
@@ -298,4 +298,38 @@ resource "google_compute_target_https_proxy" "doxygen_https" {
   url_map                     = google_compute_url_map.doxygen_url_map.id
   ssl_certificates            = [google_compute_managed_ssl_certificate.doxygen_cert.id]
   http_keep_alive_timeout_sec = 0
+}
+
+import {
+  to = google_compute_global_address.doxygen_dev
+  id = "projects/prompt-proto/global/addresses/doxygen-dev"
+}
+
+resource "google_compute_global_address" "doxygen_dev" {
+  name         = "doxygen-dev"
+  address      = "34.49.32.3"
+  address_type = "EXTERNAL"
+  ip_version   = "IPV4"
+  project      = "prompt-proto"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+import {
+  to = google_compute_global_address.doxygen
+  id = "projects/prompt-proto/global/addresses/doxygen"
+}
+
+resource "google_compute_global_address" "doxygen" {
+  name         = "doxygen"
+  address      = "34.96.81.29"
+  address_type = "EXTERNAL"
+  ip_version   = "IPV4"
+  project      = "prompt-proto"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
