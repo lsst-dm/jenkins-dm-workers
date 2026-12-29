@@ -1,0 +1,118 @@
+# Copies build history from the old Jenkins snapshot into a new, empty Jenkins home.
+# Run once, before the first Helm install of prod Jenkins. Steps are in
+# terraform/jenkins-prod-build/README.md.
+#
+# Only build records and build numbers are copied. Job definitions, plugins, users,
+# credentials, secrets and startup scripts are not: those come from the Helm values,
+# OpenBao and the seed job. A job's history appears once seed-job has created the job.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: jenkins-snapshot
+spec:
+  capacity:
+    storage: 800Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: jenkins
+    name: jenkins-snapshot
+  csi:
+    driver: pd.csi.storage.gke.io
+    volumeHandle: projects/jenkins-prod-build/zones/us-central1-c/disks/jenkins-snapshot
+    fsType: ext4
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: topology.gke.io/zone
+              operator: In
+              values: [us-central1-c]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jenkins-snapshot
+  namespace: jenkins
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: jenkins-snapshot
+  resources:
+    requests:
+      storage: 800Gi
+---
+# The new Jenkins home. The Helm values use it through persistence.existingClaim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jenkins-home
+  namespace: jenkins
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 800Gi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: jenkins-history
+  namespace: jenkins
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        cloud.google.com/gke-nodepool: jenkins-controls-standard
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: copy
+          image: debian:12-slim
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          command: [bash, -euo, pipefail, -c]
+          args:
+            - |
+              if [ -e /new/jobs ]; then
+                echo "/new/jobs already exists; refusing to copy over it" >&2
+                exit 1
+              fi
+              # Remove a partial copy so that a retry can start again
+              trap 'rm -rf /new/jobs.partial' EXIT
+              mkdir /new/jobs.partial
+              cd /old/jobs
+              # program.dat is a paused pipeline, which Jenkins would try to resume.
+              find . -type f \( -path '*/builds/*' -o -name nextBuildNumber \) \
+                  ! -name program.dat -print0 \
+                | tar --null --no-recursion -T - -cf - \
+                | tar -xf - -C /new/jobs.partial
+              mv /new/jobs.partial /new/jobs
+              echo "Copied $(find /new/jobs -name build.xml | wc -l) builds"
+          volumeMounts:
+            - name: old
+              mountPath: /old
+              readOnly: true
+            - name: new
+              mountPath: /new
+      volumes:
+        - name: old
+          persistentVolumeClaim:
+            claimName: jenkins-snapshot
+        - name: new
+          persistentVolumeClaim:
+            claimName: jenkins-home
