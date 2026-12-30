@@ -29,7 +29,7 @@ variable "admin_cidrs" {
 variable "jenkins_secret_ids" {
   description = "Secret Manager secrets Jenkins may read. Never add vault-creds: it holds the OpenBao unseal keys."
   type        = set(string)
-  default     = []
+  default     = ["gs-eups-push"]
 
   validation {
     condition     = !contains(var.jenkins_secret_ids, "vault-creds")

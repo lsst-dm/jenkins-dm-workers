@@ -1,0 +1,25 @@
+# Workspaces of the static agents. Create these before the StatefulSets.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: manager-pvc
+  namespace: jenkins
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 300Gi
+---
+# aarch-volume (agents-yaml/volumes/arch-volume.yaml), because C4A needs Hyperdisk
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: snowflake-pvc
+  namespace: jenkins
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: aarch-volume
+  resources:
+    requests:
+      storage: 300Gi

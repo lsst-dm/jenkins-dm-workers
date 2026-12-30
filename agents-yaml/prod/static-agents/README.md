@@ -4,7 +4,7 @@ This repository contains the configuration of both dev and prod static agents. T
 
 ## Setting up the Static Agents
 
-1. Add the statefulset to the cluster.
+1. For prod, create the workspaces with `kubectl apply -f volumes.yaml`, then add the statefulset to the cluster.
 2. In the Jenkins Helm chart, the agents are already configured as inbound agents with the names `manager-0/snowflake-0` for prod and `manager-dev-0/snowflake-dev-0` for dev. 
 3. If the agents do not automatically connect, click on the agent in Jenkins. Copy the secret, change it to base64 and add it to the corresponding secret in GKE: 
 - `manager-secret`/`snowflake-secret` for prod in the `jenkins` namespace, 
