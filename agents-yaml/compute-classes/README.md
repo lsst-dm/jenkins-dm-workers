@@ -22,7 +22,7 @@ kubectl get computeclass
 ## Reserved arm capacity
 
 `jenkins-workers-arm-reserved` exists so the nightly's aarch64 stages can reach the
-C4A capacity floor (`google_compute_reservation.jenkins_c4a`) while PR CI cannot.
+C4A capacity floor (`google_compute_reservation.arm`) while PR CI cannot.
 
 The separation is enforced by GCP, not by this file: the reservation is
 `specific_reservation_required = true`, so it is consumable *only* by
@@ -45,7 +45,11 @@ changing it needs a second pod template (and a `helm upgrade`) or a rewrite onto
 
 Note `reservations:` cannot be expressed in a priority rule here: the CRD states
 `nodepools` "is incompatible with all other fields in `priorities`", so reservation
-affinity has to live on the node pool in `terraform/prod/nodepool.tf`.
+affinity has to live on the node pool in `terraform/jenkins-prod-build/nodepools.tf`.
+
+The reservation and `jenkins-workers-c4a-reserved` exist only when
+`enable_arm_reservation` is true there. The reservation is billed all the time, so turn
+it on just before go-live.
 
 ## activeMigration is deliberately unset everywhere
 
