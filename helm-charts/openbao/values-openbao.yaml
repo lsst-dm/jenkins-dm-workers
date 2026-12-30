@@ -719,6 +719,7 @@ server:
     - name: vault-gsuite-sa
       secret:
         secretName: vault-gsuite-sa
+        optional: true  # the pod must start without it in a new cluster
     - name: plugins
       emptyDir: {}
 

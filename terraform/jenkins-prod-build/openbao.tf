@@ -43,7 +43,7 @@ resource "google_kms_crypto_key_iam_member" "openbao" {
 resource "google_service_account_iam_member" "openbao_workload_identity" {
   service_account_id = google_service_account.openbao.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${var.project_id}.svc.id.goog[vault-openbao/openbao]"
+  member             = "serviceAccount:${var.project_id}.svc.id.goog[openbao/openbao]"
 
   depends_on = [google_container_cluster.jenkins]
 }
