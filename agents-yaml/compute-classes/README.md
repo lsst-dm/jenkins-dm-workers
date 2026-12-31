@@ -80,10 +80,7 @@ anyway so the spec stands alone.
 
 **A pod that is still pinned to a worker pool by name needs the toleration added by
 hand,** because the auto-injection only fires for pods that select the class. This is
-why `snowflake` carries an explicit `jenkins-workers-arm` toleration: it stays pinned
-to C4A on purpose (it is a long-lived stateful agent, not something we want migrating
-between machine families) and would otherwise go unschedulable the moment the pool was
-tainted.
+why the dev `snowflake-dev` agent carries an explicit toleration.
 
 Both the label and the taint have to be set on the pools explicitly, in
 `terraform/prod/nodepool.tf` — GKE only applies them automatically to pools it
