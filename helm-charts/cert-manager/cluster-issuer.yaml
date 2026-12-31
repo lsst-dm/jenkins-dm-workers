@@ -1,0 +1,17 @@
+# Free HTTPS certificates from Let's Encrypt for every Ingress annotated with
+#   cert-manager.io/cluster-issuer: letsencrypt-prod
+# Let's Encrypt checks each name over plain HTTP, so DNS must already point here and the
+# Ingress must allow HTTP.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-prod
+    solvers:
+      - http01:
+          ingress:
+            class: gce
