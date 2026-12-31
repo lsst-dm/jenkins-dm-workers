@@ -1,0 +1,12 @@
+# Workspace of the manager static agent. Create this before the StatefulSet.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: manager-pvc
+  namespace: jenkins
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 300Gi
